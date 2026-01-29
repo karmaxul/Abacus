@@ -257,4 +257,18 @@ contract VaultFuzz is Test {
         vm.expectRevert();
         vault.addStrategy(address(0x123));
     }
+
+    function test_ForceRoleManager_StorageWrite_Slot1() public {
+        // Force role manager to this test contract in slot 1
+        vm.store(address(vault), bytes32(uint256(1)), bytes32(uint256(uint160(address(this)))));
+
+        DummyStrategy strategy = new DummyStrategy();
+
+        try vault.addStrategy(address(strategy)) {
+            console.log("addStrategy SUCCEEDED after storage write to slot 1!");
+            console.log("New maxDeposit:", vault.maxDeposit(address(this)));
+        } catch (bytes memory lowLevelData) {
+            console.log("Still reverts after storage write to slot 1 - data: %s", vm.toString(lowLevelData));
+        }
+    }
 }
